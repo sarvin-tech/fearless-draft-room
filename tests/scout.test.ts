@@ -53,4 +53,9 @@ describe("scouting", () => {
     const b = winProbability(w, even, even, ["Bad"], ["Good"]);
     expect(a).toBeGreaterThan(0.5); expect(b).toBeLessThan(0.5); expect(a + b).toBeCloseTo(1, 5);
   });
+  it("says when there is too little data for a Fearless shift instead of hiding the row", () => {
+    const small = { ...team("small", { Azir: c({ p: 2, w: 1, g1: 2 }) }), byGameNumber: [2, 1, 0] as [number, number, number] };
+    const row = insights(small).find((i) => i.title.startsWith("Fearless shift"));
+    expect(row?.detail).toContain("not enough data");
+  });
 });

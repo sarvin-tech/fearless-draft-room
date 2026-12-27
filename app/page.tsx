@@ -1,16 +1,28 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useScoutingData, OUR_TEAM_NAME } from "@/components/useData";
 import { insights, pct, banTargets, smoothedWinRate } from "@/lib/scout";
-
-type Win = "2026" | "all";
+import { parseScoutParams, scoutQuery, type Win } from "@/lib/url";
 
 export default function ScoutPage() {
   const { data, error } = useScoutingData();
   const [win, setWin] = useState<Win>("2026");
   const [teamId, setTeamId] = useState<string>("");
   const [sort, setSort] = useState<"p" | "bb" | "ba" | "wr">("p");
+  const [urlReady, setUrlReady] = useState(false);
+
+  // shareable state: read ?team=&win= once, then keep the URL in sync
+  useEffect(() => {
+    const p = parseScoutParams(window.location.search);
+    setWin(p.win);
+    setTeamId(p.teamId);
+    setUrlReady(true);
+  }, []);
+  useEffect(() => {
+    if (!urlReady) return;
+    window.history.replaceState(null, "", window.location.pathname + scoutQuery(teamId, win));
+  }, [teamId, win, urlReady]);
 
   const w = data?.windows[win];
   const teams = useMemo(() => (w ? Object.values(w.teams).sort((a, b) => a.name.localeCompare(b.name)) : []), [w]);
@@ -43,7 +55,7 @@ export default function ScoutPage() {
             </option>
           ))}
         </select>
-        <select value={win} onChange={(e) => { setWin(e.target.value as Win); setTeamId(""); }} aria-label="Window">
+        <select value={win} onChange={(e) => setWin(e.target.value as Win)} aria-label="Window">
           <option value="2026">2026 season</option>
           <option value="all">2025 + 2026</option>
         </select>
@@ -67,7 +79,7 @@ export default function ScoutPage() {
         <div className="card">
           <h2>Key tendencies</h2>
           {insights(team).map((i) => (
-            <div className="ins" key={i.title}><b>{i.title}</b>{i.detail}</div>
+            <div className="ins" key={i.title}><b>{i.title}</b><div>{i.detail}</div></div>
           ))}
         </div>
         <div className="card">
@@ -91,8 +103,9 @@ export default function ScoutPage() {
             ))}
           </div>
         </div>
+        <div className="tablewrap">
         <table>
-          <thead><tr><th>Champion</th><th>Picks</th><th></th><th>Won</th><th>G1 / G2 / G3+</th><th>1st-rotation picks</th><th>Their bans</th><th>Banned vs them</th></tr></thead>
+          <thead><tr><th>Champion</th><th>Picks</th><th><span className="sr-only">Relative bar</span></th><th>Won</th><th>G1 / G2 / G3+</th><th>1st-rotation picks</th><th>Their bans</th><th>Banned vs them</th></tr></thead>
           <tbody>
             {champs.map((c) => (
               <tr key={c.name}>
@@ -108,6 +121,7 @@ export default function ScoutPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </>
   );

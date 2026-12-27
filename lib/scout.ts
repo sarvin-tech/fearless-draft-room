@@ -89,16 +89,19 @@ export function insights(team: TeamStats): Insight[] {
       detail: topPicks.map(([n, c]) => `${n} ${c.p}/${team.games}, won ${c.w}`).join(" · "),
     });
   const [g1, , g3] = team.byGameNumber;
+  let shiftFound = false;
   if (g1 >= 3 && g3 >= 3) {
     const shift = champs
       .map(([n, c]) => ({ n, c, d: c.g1 / g1 - c.g3 / g3 }))
       .filter((x) => x.c.g1 >= 2)
       .sort((a, b) => b.d - a.d)[0];
-    if (shift && shift.d > 0.1)
+    if (shift && shift.d > 0.1) {
+      shiftFound = true;
       out.push({
         title: "Fearless shift (game 1 → game 3+)",
         detail: `${shift.n}: ${shift.c.g1}/${g1} game 1s (${pct(shift.c.g1, g1)}%) but ${shift.c.g3}/${g3} game 3+ (${pct(shift.c.g3, g3)}%)`,
       });
+    }
     const late = champs
       .map(([n, c]) => ({ n, c, d: c.g3 / g3 - c.g1 / g1 }))
       .filter((x) => x.c.g3 >= 2)
@@ -109,6 +112,14 @@ export function insights(team: TeamStats): Insight[] {
         detail: `${late.n}: ${late.c.g3}/${g3} game 3+ (${pct(late.c.g3, g3)}%) vs ${late.c.g1}/${g1} game 1s`,
       });
   }
+  if (!shiftFound)
+    out.push({
+      title: "Fearless shift (game 1 → game 3+)",
+      detail:
+        g1 >= 3 && g3 >= 3
+          ? `no clear shift: no champion's game-1 pick rate drops by more than 10 points in game 3+ (n=${g1} game 1s, ${g3} game 3+)`
+          : `not enough data yet: ${g1} game 1s and ${g3} game 3+ games (need 3+ of each)`,
+    });
   const respect = champs.filter(([, c]) => c.ba > 0).sort((a, b) => b[1].ba - a[1].ba)[0];
   if (respect)
     out.push({
