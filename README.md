@@ -10,7 +10,7 @@ Fearless Draft Room puts that in one screen:
 - **Draft Room** – step through a Bo1/Bo3/Bo5 with the real pro order (B R B R B R · B R R B B R · R B R B · R B B R). Hard Fearless locks every champion either team picked earlier in the series. At each step it suggests bans, picks, or what the opponent is likely to do — always with the games behind it — and shows an indicative win chance for the current draft.
 - **Export** – one click copies a markdown summary of the whole series for staff notes or Discord.
 
-Live demo: _see the repository About link_.
+Live demo: https://fearless-draft-room.vercel.app
 
 ## Data
 

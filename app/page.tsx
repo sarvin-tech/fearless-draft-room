@@ -15,7 +15,7 @@ export default function ScoutPage() {
   const w = data?.windows[win];
   const teams = useMemo(() => (w ? Object.values(w.teams).sort((a, b) => a.name.localeCompare(b.name)) : []), [w]);
   const ours = teams.find((t) => t.name === OUR_TEAM_NAME);
-  const team = (teamId && w?.teams[teamId]) || teams.find((t) => t.name !== OUR_TEAM_NAME) || teams[0];
+  const team = (teamId && w?.teams[teamId]) || teams.find((t) => t.name === "FlyQuest") || teams.find((t) => t.name !== OUR_TEAM_NAME) || teams[0];
 
   if (error) return <p>Could not load data: {error}</p>;
   if (!w || !team) return <p className="muted">Loading scouting data…</p>;

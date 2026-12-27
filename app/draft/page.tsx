@@ -45,7 +45,7 @@ export default function DraftRoom() {
       } catch {}
     }
     setWin(win0);
-    const fallback = Object.values(ww.teams).find((t) => t.id !== us.id)!;
+    const fallback = Object.values(ww.teams).find((t) => t.name === "FlyQuest") ?? Object.values(ww.teams).find((t) => t.id !== us.id)!;
     setSeries(newSeries(us.id, opp && ww.teams[opp] ? opp : fallback.id, 3, "blue"));
   }, [data, series]);
 
