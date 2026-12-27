@@ -17,6 +17,7 @@ export default function DraftRoom() {
   const [series, setSeries] = useState<SeriesState | null>(null);
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [msg, setMsg] = useState("");
 
   const w = data?.windows[win];
@@ -133,6 +134,7 @@ export default function DraftRoom() {
           <button key={sd} disabled={step > 0} className={game.ourSide === sd ? "primary" : ""} onClick={() => setSeries(setOurSide(series, sd))}>{sd}</button>
         ))}
         <button onClick={() => reset()}>Reset series</button>
+        <button onClick={() => { navigator.clipboard?.writeText(window.location.origin + window.location.pathname + "?opp=" + series.opponentId + "&win=" + win); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); }}>{linkCopied ? "Link copied" : "Copy share link"}</button>
       </div>
 
       <div className="card row" style={{ marginBottom: 16, justifyContent: "space-between" }}>
